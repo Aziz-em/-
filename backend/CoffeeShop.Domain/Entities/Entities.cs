@@ -18,6 +18,7 @@ public class SystemSettings : BaseEntity
     public string? LogoPath { get; set; }
     public string? LoginBackgroundPath { get; set; }
     public string? HomeBackgroundPath { get; set; }
+    public string? MenuBackgroundPath { get; set; }
     public string IconTheme { get; set; } = "classic";
     public bool SplitPaymentEnabled { get; set; }
     public bool QrOnReceipt { get; set; }
@@ -27,6 +28,7 @@ public class Category : BaseEntity
 {
     public string Name { get; set; } = "";
     public int SortOrder { get; set; }
+    public string? ImagePath { get; set; }
     public bool IsActive { get; set; } = true;
     public ICollection<SubCategory> SubCategories { get; set; } = new List<SubCategory>();
 }
@@ -37,6 +39,7 @@ public class SubCategory : BaseEntity
     public Category Category { get; set; } = null!;
     public string Name { get; set; } = "";
     public int SortOrder { get; set; }
+    public string? ImagePath { get; set; }
     public bool IsActive { get; set; } = true;
     public ICollection<Product> Products { get; set; } = new List<Product>();
 }
@@ -50,6 +53,7 @@ public class Product : BaseEntity
     public int StockQty { get; set; }
     public int MinStock { get; set; }
     public string? ImagePath { get; set; }
+    public int SortOrder { get; set; }
     public bool IsActive { get; set; } = true;
 }
 

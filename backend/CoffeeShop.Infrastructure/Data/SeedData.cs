@@ -37,6 +37,7 @@ public static class SeedData
             CenterName = "Coffee Shop",
             CenterPhone = "01000000000",
             IconTheme = "classic",
+            MenuBackgroundPath = null,
             SplitPaymentEnabled = false,
             QrOnReceipt = false
         });

@@ -9,10 +9,10 @@ import api from '../api/client'
 
 const links = [
   { t: 'الرئيسية', p: '/' },
-  { t: 'المينيو', p: '/menu' },
+  { t: 'المنيو', p: '/menu' },
   { t: 'تأكيد الطلب', p: '/cart' },
-  { t: 'أرشيف الفواتير', p: '/archive' },
   { t: 'المخزون', p: '/inventory' },
+  { t: 'أرشيف الفواتير', p: '/archive' },
   { t: 'الخزنة', p: '/treasury' },
   { t: 'إقفال الوردية', p: '/close-shift' },
   { t: 'الإعدادات', p: '/settings', owner: true },
@@ -29,10 +29,8 @@ export default function Layout() {
   useEffect(() => {
     api.get('/Settings').then(r => setBrand(r.data)).catch(() => {})
     const allowed = ['/open-shift', '/archive', '/settings', '/inventory']
-    const needs = !allowed.some(p => loc.pathname === p || loc.pathname.startsWith(p + '/'))
-    api.get('/Shifts/current').then(r => {
-      if (!r.data.open && needs) nav('/open-shift')
-    }).catch(() => {})
+    const needs = !allowed.some(p => loc.pathname === p)
+    api.get('/Shifts/current').then(r => { if (!r.data.open && needs) nav('/open-shift') }).catch(() => {})
   }, [loc.pathname])
 
   return (
@@ -40,14 +38,8 @@ export default function Layout() {
       <AppBar position="sticky" sx={{ bgcolor: '#6f4e37' }}>
         <Toolbar>
           <IconButton color="inherit" onClick={() => setOpen(true)}><MenuIcon /></IconButton>
-          <Typography variant="h6" sx={{ flexGrow: 1, textAlign: 'center', fontWeight: 'bold' }}>
-            {brand?.centerName || 'Coffee Shop'}
-          </Typography>
-          <Button color="inherit" onClick={() => nav('/cart')} startIcon={
-            <Badge badgeContent={count} color="secondary"><ShoppingCartIcon fontSize="large" /></Badge>
-          }>
-            تأكيد الطلب
-          </Button>
+          <Typography variant="h6" sx={{ flexGrow: 1, textAlign: 'center', fontWeight: 'bold' }}>{brand?.centerName || 'Coffee Shop'}</Typography>
+          <Button color="inherit" onClick={() => nav('/cart')} startIcon={<Badge badgeContent={count} color="secondary"><ShoppingCartIcon fontSize="large" /></Badge>}>تأكيد الطلب</Button>
           <Typography variant="body2" sx={{ mx: 1 }}>{user?.displayName}</Typography>
           <Button color="inherit" onClick={() => { logout(); nav('/login') }}>خروج</Button>
         </Toolbar>
