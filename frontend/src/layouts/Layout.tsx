@@ -38,7 +38,13 @@ export default function Layout() {
       <AppBar position="sticky" sx={{ bgcolor: '#6f4e37' }}>
         <Toolbar>
           <IconButton color="inherit" onClick={() => setOpen(true)}><MenuIcon /></IconButton>
-          <Typography variant="h6" sx={{ flexGrow: 1, textAlign: 'center', fontWeight: 'bold' }}>{brand?.centerName || 'Coffee Shop'}</Typography>
+          <Button
+            color="inherit"
+            onClick={() => nav('/menu')}
+            sx={{ flexGrow: 1, fontWeight: 'bold', fontSize: 18, textTransform: 'none' }}
+          >
+            {brand?.centerName || 'Coffee Shop'}
+          </Button>
           <Button color="inherit" onClick={() => nav('/cart')} startIcon={<Badge badgeContent={count} color="secondary"><ShoppingCartIcon fontSize="large" /></Badge>}>تأكيد الطلب</Button>
           <Typography variant="body2" sx={{ mx: 1 }}>{user?.displayName}</Typography>
           <Button color="inherit" onClick={() => { logout(); nav('/login') }}>خروج</Button>

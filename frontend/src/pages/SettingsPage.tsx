@@ -67,9 +67,16 @@ export default function SettingsPage() {
                 {s[{ logo: 'logoPath', loginBg: 'loginBackgroundPath', homeBg: 'homeBackgroundPath', menuBg: 'menuBackgroundPath' }[t]] && (
                   <img src={s[{ logo: 'logoPath', loginBg: 'loginBackgroundPath', homeBg: 'homeBackgroundPath', menuBg: 'menuBackgroundPath' }[t]]} alt="" style={{ maxHeight: 60, display: 'block', marginBottom: 4 }} />
                 )}
-                <Button component="label" size="small" variant="outlined">رفع
+                <Button component="label" size="small" variant="outlined" sx={{ mr: 1 }}>رفع
                   <input hidden type="file" accept="image/*" onChange={e => e.target.files?.[0] && up(t, e.target.files[0])} />
                 </Button>
+                <Button size="small" color="error" onClick={async () => {
+                  try {
+                    await api.delete(`/Uploads/media/${t}`)
+                    toast.success('تم الحذف')
+                    load()
+                  } catch (e: any) { toast.error(e?.response?.data?.message || 'فشل الحذف') }
+                }}>حذف</Button>
               </Grid>
             ))}
             <Grid item xs={12}><Button variant="contained" onClick={save}>حفظ</Button></Grid>

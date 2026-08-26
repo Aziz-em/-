@@ -51,6 +51,15 @@ export default function MenuPage() {
       allCats = c.data; allSubs = s.data; allProds = p.data
     } catch { /* استخدم البيانات الحالية */ }
 
+    const absUrl = (path?: string | null) => {
+      if (!path) return ''
+      if (path.startsWith('http')) return path
+      const apiOrigin = window.location.origin.replace(':3001', ':5100').replace(':5173', ':5100')
+      return apiOrigin + (path.startsWith('/') ? path : '/' + path)
+    }
+    const menuBg = absUrl(settings?.menuBackgroundPath)
+    const logoAbs = absUrl(settings?.logoPath)
+
     const mkTable = (items: any[]) => {
       if (!items.length) return '<p class="empty">—</p>'
       let rows = items.map((p: any) =>
@@ -73,17 +82,11 @@ export default function MenuPage() {
           <div class="col">${mkTable(left)}</div>
           <div class="col">${mkTable(right)}</div>
         </div>`
-      body {
-  /* ... الموجود ... */
-  background-image: url('${settings?.menuBackgroundPath || ''}');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
+      })
     })
 
     const logo = settings?.logoPath
-      ? `<img class="logo" src="${settings.logoPath}" alt=""/>`
+      ? `<img class="logo" src="${logoAbs}" alt=""/>`
       : ''
     const phone = settings?.centerPhone ? `<div class="phone">${settings.centerPhone}</div>` : ''
 
@@ -99,6 +102,17 @@ export default function MenuPage() {
     padding: 8px 12px;
     width: 210mm;
     max-width: 100%;
+    background-color: #fff;
+    background-image: url('${menuBg}');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .sheet {
+    background: rgba(255,255,255,0.90);
+    padding: 10px;
+    border-radius: 4px;
+    min-height: 80vh;
   }
   .header {
     position: relative;
@@ -165,6 +179,7 @@ export default function MenuPage() {
     h2 { break-after: avoid; }
   }
 </style></head><body>
+  <div class="sheet">
   <div class="header">
     ${logo}
     <h1>${settings?.centerName || 'Coffee Shop'}</h1>
@@ -172,6 +187,7 @@ export default function MenuPage() {
   </div>
   <div class="line"></div>
   ${body}
+  </div>
   <script>setTimeout(function(){ window.print(); }, 400);<\/script>
 </body></html>`)
     w.document.close()

@@ -175,4 +175,34 @@ public class UploadsController : ControllerBase
         await _catalog.SetSubCategoryImageAsync(id, rel);
         return Ok(new { path = rel });
     }
+
+    [HttpDelete("media/{type}")]
+    public async Task<IActionResult> ClearMedia(string type)
+    {
+        if (type is not ("logo" or "loginBg" or "homeBg" or "menuBg"))
+            return BadRequest(new { message = "نوع غير صالح" });
+        await _settings.SetMediaAsync(type, null);
+        return Ok();
+    }
+
+    [HttpDelete("product/{id}")]
+    public async Task<IActionResult> ClearProductImage(int id)
+    {
+        await _catalog.SetProductImageAsync(id, null);
+        return Ok();
+    }
+
+    [HttpDelete("category/{id}")]
+    public async Task<IActionResult> ClearCategoryImage(int id)
+    {
+        await _catalog.SetCategoryImageAsync(id, null);
+        return Ok();
+    }
+
+    [HttpDelete("subcategory/{id}")]
+    public async Task<IActionResult> ClearSubCategoryImage(int id)
+    {
+        await _catalog.SetSubCategoryImageAsync(id, null);
+        return Ok();
+    }
 }

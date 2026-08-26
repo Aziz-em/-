@@ -75,6 +75,7 @@ export default function InventoryPage() {
               <Button size="small" component="label" onClick={e => e.stopPropagation()}>أيقونة
                 <input hidden type="file" accept="image/*" onChange={e => e.target.files?.[0] && upload(`/Uploads/category/${c.id}`, e.target.files[0])} />
               </Button>
+              <Button size="small" color="error" onClick={async e => { e.stopPropagation(); await api.delete(`/Uploads/category/${c.id}`); load() }}>حذف صورة</Button>
               <IconButton size="small" color="error" onClick={async e => { e.stopPropagation(); if (confirm('حذف التصنيف؟')) { await api.delete(`/Catalog/categories/${c.id}`); load() } }}><DeleteIcon /></IconButton>
             </Box>
           </AccordionSummary>
@@ -88,6 +89,7 @@ export default function InventoryPage() {
                     <Button size="small" component="label" onClick={e => e.stopPropagation()}>أيقونة
                       <input hidden type="file" accept="image/*" onChange={e => e.target.files?.[0] && upload(`/Uploads/subcategory/${s.id}`, e.target.files[0])} />
                     </Button>
+                    <Button size="small" color="error" onClick={async e => { e.stopPropagation(); await api.delete(`/Uploads/subcategory/${s.id}`); load() }}>حذف صورة</Button>
                     <IconButton size="small" color="error" onClick={async e => { e.stopPropagation(); if (confirm('حذف؟')) { await api.delete(`/Catalog/subcategories/${s.id}`); load() } }}><DeleteIcon /></IconButton>
                   </Box>
                 </AccordionSummary>
@@ -108,6 +110,7 @@ export default function InventoryPage() {
                       <Button size="small" component="label">صورة
                         <input hidden type="file" accept="image/*" onChange={e => e.target.files?.[0] && upload(`/Uploads/product/${p.id}`, e.target.files[0])} />
                       </Button>
+                      <Button size="small" color="error" onClick={async () => { await api.delete(`/Uploads/product/${p.id}`); load() }}>حذف صورة</Button>
                       <IconButton color="error" onClick={async () => { if (confirm('حذف الصنف؟')) { await api.delete(`/Catalog/products/${p.id}`); load() } }}><DeleteIcon /></IconButton>
                     </Paper>
                   ))}
