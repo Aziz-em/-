@@ -73,6 +73,13 @@ export default function MenuPage() {
           <div class="col">${mkTable(left)}</div>
           <div class="col">${mkTable(right)}</div>
         </div>`
+        body {
+  /* ... الموجود ... */
+  background-image: url('${settings?.menuBackgroundPath || ''}');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
       })
     })
 
