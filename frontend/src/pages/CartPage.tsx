@@ -75,7 +75,7 @@ th,td{border:1px solid #333;padding:4px}
 <div style="text-align:center">${settings?.centerPhone || ''}</div>
 <div class="line"></div>
 <h4>فاتورة بيع</h4>
-<div>رقم: <b>${data.receiptNumber}</b></div>
+<div>رقم: <b>${data.receiptNumber}</b></div> <div>التاريخ: ${new Date(data.createdAt || Date.now()).toLocaleString('ar-EG')}</div>
 <table>
 <thead><tr><th>الصنف</th><th>كمية</th><th>المبلغ</th></tr></thead>
 <tbody>${rows}</tbody>
