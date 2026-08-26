@@ -35,29 +35,140 @@ export default function MenuPage() {
     setProducts(p.data)
   }
 
-  const printMenu = () => {
+  const printMenu = async () => {
     const w = window.open('', '_blank')
     if (!w) return
-    let html = `<html dir="rtl"><head><title>المنيو</title><style>
-body{font-family:Tahoma;padding:16px;background:#fff}
-h1{text-align:center} .logo{text-align:left}
-h2{margin:12px 0 4px;color:#6f4e37} h3{margin:8px 0 4px}
-table{width:100%;border-collapse:collapse;margin-bottom:12px}td,th{border:1px solid #ccc;padding:6px}
-</style></head><body>`
-    if (settings?.logoPath) html += `<div class="logo"><img src="${settings.logoPath}" style="max-height:64px"/></div>`
-    html += `<h1>${settings?.centerName || 'Coffee Shop'}</h1>`
-    categories.forEach((c: any) => {
-      html += `<h2>${c.name}</h2>`
-      subs.filter((x: any) => x.categoryId === c.id).forEach((sub: any) => {
-        html += `<h3>${sub.name}</h3><table><tr><th>الصنف</th><th>السعر</th></tr>`
-        products.filter((p: any) => p.subCategoryId === sub.id && p.isActive).forEach((p: any) => {
-          html += `<tr><td>${p.name}</td><td>${p.price} ج.م</td></tr>`
-        })
-        html += `</table>`
+    // جلب كل التصنيفات والأصناف للطباعة الكاملة
+    let allCats = categories
+    let allSubs = subs
+    let allProds = products
+    try {
+      const [c, s, p] = await Promise.all([
+        api.get('/Catalog/categories'),
+        api.get('/Catalog/subcategories'),
+        api.get('/Catalog/products')
+      ])
+      allCats = c.data; allSubs = s.data; allProds = p.data
+    } catch { /* استخدم البيانات الحالية */ }
+
+    const mkTable = (items: any[]) => {
+      if (!items.length) return '<p class="empty">—</p>'
+      let rows = items.map((p: any) =>
+        `<tr><td class="n">${p.name}</td><td class="pr">${p.price}</td></tr>`
+      ).join('')
+      return `<table><thead><tr><th>الصنف</th><th>السعر</th></tr></thead><tbody>${rows}</tbody></table>`
+    }
+
+    let body = ''
+    allCats.forEach((c: any) => {
+      body += `<h2>${c.name}</h2>`
+      const catSubs = allSubs.filter((x: any) => x.categoryId === c.id)
+      catSubs.forEach((sub: any) => {
+        const items = allProds.filter((p: any) => p.subCategoryId === sub.id && p.isActive !== false)
+        const mid = Math.ceil(items.length / 2)
+        const left = items.slice(0, mid)
+        const right = items.slice(mid)
+        body += `<h3>${sub.name}</h3>
+        <div class="cols">
+          <div class="col">${mkTable(left)}</div>
+          <div class="col">${mkTable(right)}</div>
+        </div>`
       })
     })
-    html += `<script>setTimeout(()=>print(),300)<\/script></body></html>`
-    w.document.write(html); w.document.close()
+
+    const logo = settings?.logoPath
+      ? `<img class="logo" src="${settings.logoPath}" alt=""/>`
+      : ''
+    const phone = settings?.centerPhone ? `<div class="phone">${settings.centerPhone}</div>` : ''
+
+    w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"/><title>المنيو</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    color: #222;
+    margin: 0;
+    padding: 8px 12px;
+    width: 210mm;
+    max-width: 100%;
+  }
+  .header {
+    position: relative;
+    text-align: center;
+    margin-bottom: 10px;
+    min-height: 48px;
+  }
+  .logo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    max-height: 48px;
+    max-width: 90px;
+    object-fit: contain;
+  }
+  h1 {
+    margin: 4px 0 2px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .phone { font-size: 11px; color: #555; margin-bottom: 6px; }
+  .line { border-top: 1px solid #999; margin: 6px 0 10px; }
+  h2 {
+    margin: 10px 0 4px;
+    font-size: 13px;
+    color: #6f4e37;
+    background: #f5efe9;
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+  h3 {
+    margin: 6px 0 3px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .cols {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    align-items: flex-start;
+  }
+  .col { flex: 1; min-width: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th, td {
+    border: 1px solid #bbb;
+    padding: 2px 5px;
+    font-size: 10px;
+    vertical-align: middle;
+  }
+  th {
+    background: #f0ebe6;
+    font-weight: bold;
+  }
+  td.n { width: 72%; text-align: right; }
+  td.pr { width: 28%; text-align: center; white-space: nowrap; }
+  .empty { margin: 0; color: #999; font-size: 10px; }
+  @media print {
+    body { width: auto; }
+    .cols { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style></head><body>
+  <div class="header">
+    ${logo}
+    <h1>${settings?.centerName || 'Coffee Shop'}</h1>
+    ${phone}
+  </div>
+  <div class="line"></div>
+  ${body}
+  <script>setTimeout(function(){ window.print(); }, 400);<\/script>
+</body></html>`)
+    w.document.close()
   }
 
   const bg = settings?.menuBackgroundPath ? { backgroundImage: `url(${settings.menuBackgroundPath})`, backgroundSize: 'cover', minHeight: '70vh', p: 1, borderRadius: 2 } : {}
